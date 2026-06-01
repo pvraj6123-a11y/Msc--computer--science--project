@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake News Detector — ML · LSTM · BERT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <!-- Chart.js for the dashboard comparison chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HEADER ══════════════════════════════════ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🧠</span>
+      <div>
+        <h1>Fake News Detector</h1>
+        <p>Comparative ML · LSTM · BERT Analysis</p>
+      </div>
+    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="predict">Predict</button>
+      <button class="tab-btn" data-tab="compare">Compare All</button>
+      <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ════════════════════════════ MAIN CONTENT ══════════════════════════════ -->
+<main class="app-main">
+
+  <!-- ───────────── TAB 1: Single Model Predict ───────────── -->
+  <section class="tab-panel active" id="tab-predict">
+    <div class="panel-card">
+      <h2 class="panel-title">Analyse an Article</h2>
+      <p class="panel-sub">Paste or type any news text and select a model to classify it.</p>
+
+      <div class="form-group">
+        <label for="input-text">Article Text</label>
+        <textarea id="input-text" rows="8"
+          placeholder="Paste a news headline or full article here…"></textarea>
+        <span class="char-count" id="char-count">0 characters</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label for="model-select">Model</label>
+          <select id="model-select">
+            <option value="ml">Logistic Regression (TF-IDF)</option>
+            <option value="lstm">LSTM (Bidirectional)</option>
+            <option value="bert">BERT (DistilBERT)</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-predict">
+          <span class="btn-icon">⚡</span> Analyse
+        </button>
+      </div>
+
+      <!-- Result card -->
+      <div class="result-card hidden" id="result-card">
+        <div class="result-badge" id="result-badge">—</div>
+        <div class="result-meta">
+          <div class="meta-row">
+            <span class="meta-label">Model used</span>
+            <span class="meta-value" id="result-model">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Confidence</span>
+            <span class="meta-value" id="result-conf">—</span>
+          </div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar" id="conf-bar"></div>
+          </div>
+        </div>
+        <div class="result-text-preview">
+          <p class="meta-label">Processed text (preview)</p>
+          <p class="preview-body" id="result-clean">—</p>
+        </div>
+      </div>
+
+      <div class="error-box hidden" id="error-box"></div>
+    </div>
+  </section>
+
+  <!-- ───────────── TAB 2: Compare All Models ───────────── -->
+  <section class="tab-panel" id="tab-compare">
+    <div class="panel-card">
+      <h2 class="panel-title">Run All Three Models</h2>
+      <p class="panel-sub">Submit text once and see predictions from every model side-by-side.</p>
+
+      <div class="form-group">
+        <label for="compare-text">Article Text</label>
+        <textarea id="compare-text" rows="8"
+          placeholder="Paste a news headline or full article here…"></textarea>
+      </div>
+
+      <button class="btn-primary" id="btn-compare">
+        <span class="btn-icon">🔬</span> Run All Models
+      </button>
+
+      <div class="compare-grid hidden" id="compare-grid">
+        <!-- Filled dynamically -->
+      </div>
+
+      <div class="error-box hidden" id="compare-error"></div>
+    </div>
+  </section>
+
+  <!-- ───────────── TAB 3: Training Dashboard ───────────── -->
+  <section class="tab-panel" id="tab-dashboard">
+    <div class="panel-card">
+      <h2 class="panel-title">Training Results Dashboard</h2>
+      <p class="panel-sub">
+        Metrics are loaded from <code>logs/training_results.json</code> produced by the training scripts.
+      </p>
+
+      <button class="btn-secondary" id="btn-load-results">
+        <span class="btn-icon">📊</span> Load Results
+      </button>
+
+      <div class="hidden" id="dashboard-content">
+        <!-- Metrics table -->
+        <div class="metrics-table-wrap">
+          <table class="metrics-table" id="metrics-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-wrap">
+          <canvas id="comparison-chart" height="120"></canvas>
+        </div>
+
+        <!-- Figure images -->
+        <h3 class="section-sub-title">Evaluation Figures</h3>
+        <div class="figures-grid" id="figures-grid">
+          <!-- Filled dynamically -->
+        </div>
+      </div>
+
+      <div class="error-box hidden" id="dashboard-error"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ════════════════════════════ LOADING OVERLAY ═══════════════════════════ -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="spinner"></div>
+  <p id="loading-msg">Analysing…</p>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
